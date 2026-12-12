@@ -14,7 +14,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from flask import Flask, jsonify, request, g, send_from_directory, session
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-app = Flask(__name__, static_folder=os.path.join(PROJECT_DIR, "static"), static_url_path="")
+STATIC_DIR = os.path.join(PROJECT_DIR, "static")
+app = Flask(__name__, static_folder=None)
 app.secret_key = os.environ.get("MEDICINE_TRACKER_SECRET") or secrets.token_hex(32)
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
 DB = os.path.join(PROJECT_DIR, "medicines.db")
@@ -237,28 +238,58 @@ def validated_image(value):
 @app.get("/")
 def index():
     if not session.get("user_id"):
-        return send_from_directory(app.static_folder, "login.html")
-    return send_from_directory(app.static_folder, "index.html")
+        return send_from_directory(STATIC_DIR, "login.html")
+    return send_from_directory(PROJECT_DIR, "index.html")
 
 
 @app.get("/style.css")
 def stylesheet():
-    return send_from_directory(app.static_folder, "style.css", mimetype="text/css")
+    return send_from_directory(PROJECT_DIR, "style.css", mimetype="text/css")
+
+
+@app.get("/script.js")
+def main_script():
+    return send_from_directory(PROJECT_DIR, "script.js", mimetype="text/javascript")
+
+
+@app.get("/offline.js")
+def offline_script():
+    return send_from_directory(PROJECT_DIR, "offline.js", mimetype="text/javascript")
+
+
+@app.get("/manifest.json")
+def manifest():
+    return send_from_directory(PROJECT_DIR, "manifest.json", mimetype="application/manifest+json")
+
+
+@app.get("/icon.svg")
+def icon():
+    return send_from_directory(PROJECT_DIR, "icon.svg", mimetype="image/svg+xml")
 
 
 @app.get("/auth.css")
 def auth_stylesheet():
-    return send_from_directory(app.static_folder, "auth.css", mimetype="text/css")
+    return send_from_directory(STATIC_DIR, "auth.css", mimetype="text/css")
+
+
+@app.get("/login.js")
+def login_script():
+    return send_from_directory(STATIC_DIR, "login.js", mimetype="text/javascript")
+
+
+@app.get("/signup.js")
+def signup_script():
+    return send_from_directory(STATIC_DIR, "signup.js", mimetype="text/javascript")
 
 
 @app.get("/login")
 def login_page():
-    return send_from_directory(app.static_folder, "login.html")
+    return send_from_directory(STATIC_DIR, "login.html")
 
 
 @app.get("/signup")
 def signup_page():
-    return send_from_directory(app.static_folder, "signup.html")
+    return send_from_directory(STATIC_DIR, "signup.html")
 
 
 @app.get("/api/medicines")

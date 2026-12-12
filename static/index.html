@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087f78"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>Medicine Cabinet</title>
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<header><div><strong>💊 Medicine Cabinet</strong><small>Your home inventory at a glance</small></div><div class="account"><span id="userName"></span><button class="quiet" id="langToggle">हिन्दी</button><button class="quiet" id="enableAlerts">🔔 Alerts</button><button class="quiet" id="logoutBtn">Log out</button></div></header>
+<main class="wrap">
+  <section class="stats"><div class="stat"><b id="totalCount">0</b><span>Items in cabinet</span></div><div class="stat exp"><b id="expiredCount">0</b><span>Expired</span></div><div class="stat soon"><b id="soonCount">0</b><span>Expiring in 30 days</span></div><div class="stat low"><b id="lowCount">0</b><span>Low stock</span></div></section>
+  <nav class="viewtabs" id="viewTabs"><button class="chip on" data-view="inventoryView">Cabinet</button><button class="chip" data-view="refillView">Refill list</button><button class="chip" data-view="calendarView">Calendar</button><button class="chip" data-view="insightsView">Charts</button><button class="chip" data-view="familyView">Family</button><button class="chip" data-view="historyView">Dose history</button><button class="chip" data-view="trashView">Trash</button><button class="chip" data-view="emergencyView">Emergency card</button></nav>
+  <section id="inventoryView"><div class="toolbar"><button class="primary" id="addTop">＋ Add medicine</button><button id="exportBtn">⬇ Export CSV</button><button id="backupBtn">💾 Backup JSON</button><button id="importBtn">⬆ Import</button><input id="importFile" type="file" accept=".csv,.json" hidden></div>
+  <div class="searchrow"><input class="control" id="q" placeholder="🔍 Search name, category, notes, location..."><select class="control" id="sort"><option value="expiry">Soonest expiry</option><option value="name">Name A–Z</option><option value="quantity">Quantity</option><option value="category">Category</option></select></div>
+  <div class="filters" id="filters"><button class="chip on" data-f="all">All</button><button class="chip" data-f="expired">Expired</button><button class="chip" data-f="soon">Expiring soon</button><button class="chip" data-f="low">Low stock</button><button class="chip" data-f="ok">In date</button></div>
+  <div class="countline"><span id="shownCount">0 medicines</span><span id="updatedAt"></span></div><section id="list" aria-live="polite"></section></section>
+  <section class="featureview" id="refillView" hidden><h2>🛒 Refill list</h2><p class="muted">Medicines at or below their low-stock threshold.</p><div class="toolbar"><button class="primary" id="shareRefill">Share refill list on WhatsApp</button><button id="shareExpiryWhatsApp">Share expiry list on WhatsApp</button><button id="shareExpiryEmail">Email expiry list</button></div><div id="refillList"></div></section>
+  <section class="featureview" id="calendarView" hidden><div class="viewhead"><div><h2>📅 Expiry calendar</h2><p class="muted">See upcoming expiry dates by month.</p></div><div class="calendarcontrols"><button class="quiet" id="prevMonth">‹</button><b id="monthTitle"></b><button class="quiet" id="nextMonth">›</button></div></div><div class="calendar" id="calendar"></div><div id="calendarItems"></div></section>
+  <section class="featureview" id="insightsView" hidden><h2>📊 Cabinet insights</h2><div class="chartgrid"><article class="stat"><h3>Medicines by category</h3><div id="categoryChart" class="piechart"></div><div id="categoryLegend" class="legend"></div></article><article class="stat"><h3>Expiries by month</h3><div id="expiryChart" class="barchart"></div></article></div></section>
+  <section class="featureview" id="familyView" hidden><div class="viewhead"><div><h2>👨‍👩‍👧 Family profiles</h2><p class="muted">Keep each person's medicines and allergy notes together.</p></div><button class="primary" id="addPerson">＋ Add person</button></div><div id="familyList"></div></section>
+  <section class="featureview" id="historyView" hidden><h2>📈 Dose history</h2><p class="muted">Recent doses recorded with the “−1 used” action.</p><div id="doseHistory"></div></section>
+  <section class="featureview" id="trashView" hidden><h2>🗑️ Recently deleted</h2><p class="muted">Restore a medicine you deleted by mistake.</p><div id="trashList"></div></section>
+  <section class="featureview emergency" id="emergencyView" hidden><div class="viewhead"><div><h2>🚑 Emergency medicine card</h2><p class="muted">Printable medicine and allergy summary for your household.</p></div><button class="primary" onclick="window.print()">Print card</button></div><div id="emergencyCard"></div></section>
+</main>
+<button class="fab" id="add" aria-label="Add medicine">＋</button>
+<dialog id="dlg"><form id="medicineForm"><h2 id="dTitle">Add medicine</h2><input type="hidden" id="mid"><div class="formgrid">
+  <div class="field full"><label for="name">Medicine name *</label><div class="inlinefield name-input-row"><input id="name" required maxlength="120" autocomplete="off"><button type="button" id="scanBarcode">📷 Scan barcode</button></div></div>
+  <div class="field"><label for="dosage">Strength / dosage</label><input id="dosage" placeholder="e.g. 500 mg"></div>
+  <div class="field"><label for="category">Category</label><select id="category"><option selected>Tablet</option><option>Capsule</option><option>Syrup</option><option>First aid</option><option>Vitamins</option><option>Medical supplies</option><option>Other</option></select></div>
+  <div class="field"><label for="qty">Quantity</label><input id="qty" type="number" min="0" step="1" value="1" required></div>
+  <div class="field"><label for="lowStock">Low stock alert at</label><input id="lowStock" type="number" min="0" step="1" value="5" required></div>
+  <div class="field"><label for="expiry">Expiry month / year *</label><input id="expiry" type="month" required></div>
+  <div class="field"><label for="location">Storage location</label><input id="location" placeholder="e.g. Kitchen cabinet"></div>
+  <div class="field"><label for="brand">Brand</label><input id="brand" placeholder="Brand name"></div>
+  <div class="field"><label for="batchNumber">Batch number</label><input id="batchNumber" placeholder="Printed on package"></div>
+  <div class="field"><label for="price">Price</label><input id="price" type="number" min="0" step="0.01" placeholder="0.00"></div>
+  <div class="field"><label for="personId">For family member</label><select id="personId"></select></div>
+  <div class="field"><label for="reminderTimes">Dose reminder times</label><input id="reminderTimes" placeholder="08:00, 20:00"><small class="photo-hint">24-hour time. Alerts work while this cabinet is open.</small></div>
+  <div class="field"><label class="checkline"><input id="prescription" type="checkbox"> Prescription medicine</label></div>
+  <div class="field"><label for="barcode">Barcode / QR text</label><input id="barcode" placeholder="Scanned code appears here"></div>
+  <div class="field full"><label for="photoFile">Medicine photo (optional)</label><div class="photo-picker"><img class="photo-preview" id="photoPreview" alt="Medicine photo preview" hidden><div class="photo-actions"><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment"><button type="button" id="removePhoto" hidden>Remove photo</button></div></div><div class="photo-hint">Choose or take a clear photo of the package. JPG, PNG, WEBP, or GIF; up to 2 MB after resizing.</div></div>
+  <div class="field full"><label for="notes">Notes</label><textarea id="notes" placeholder="Instructions or other details"></textarea></div>
+  </div><p class="error" id="formError" role="alert"></p><div class="row"><button type="button" class="cancel" id="cancel">Cancel</button><button class="save" type="submit">Save medicine</button></div></form></dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+<script src="script.js?v=6" defer></script>
+</body></html>

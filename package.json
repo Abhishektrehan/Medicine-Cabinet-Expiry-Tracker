@@ -1,0 +1,7 @@
+{
+  "name": "medicine-cabinet-expiry-tracker",
+  "private": true,
+  "scripts": {
+    "start": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File Backend/start_backend.ps1"
+  }
+}
